@@ -158,15 +158,9 @@ Core entities in Prisma:
 - `Messages`
 - `Reviews`
 
-Relationships include creator-owned events, many-to-many event participation, event-scoped chat, and reviewer/reviewed user review links.
-
 ## Notes
 
 - Frontend and backend must run on the same reachable network when using real devices.
 - Keep JWT secrets and database credentials out of version control.
 - Uploaded avatars are stored in the backend `uploads/` directory and served statically.
 
-## License
-
-This project is currently private and intended for academic/portfolio use.
-Add your preferred license before publishing publicly.
