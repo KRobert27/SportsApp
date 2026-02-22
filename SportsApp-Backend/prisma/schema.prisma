@@ -1,0 +1,116 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model EventParticipants {
+  id       Int      @id @default(autoincrement())
+  userId   Int
+  eventId  Int
+  joinedAt DateTime @default(now())
+
+  user  Users  @relation(fields: [userId], references: [id], name: "UserEventParticipants")
+  event Events @relation(fields: [eventId], references: [id], name: "EventUserParticipants")
+
+  @@unique([userId, eventId])
+}
+
+model Users {
+  id             Int      @id @default(autoincrement())
+  username       String   @unique
+  email          String   @unique
+  password       String
+  fullname       String
+  birthDate      DateTime
+  country        String
+  city           String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  refreshToken   String?
+  avatarFilename String?
+
+  createdEvents Events[]            @relation("createdEvents")
+  joinedEvents  EventParticipants[] @relation("UserEventParticipants")
+
+  reviewsWritten  Reviews[] @relation("ReviewsWritten")
+  reviewsReceived Reviews[] @relation("ReviewsReceived")
+  messagesSent Messages[] @relation("UserMessages")
+}
+
+model Sports {
+  id       Int             @id @default(autoincrement())
+  name     String          @unique
+  variants SportVariants[]
+}
+
+model SportVariants {
+  id           Int    @id @default(autoincrement())
+  name         String
+  totalPlayers Int
+  sportId      Int
+  sport        Sports @relation(fields: [sportId], references: [id])
+
+  events Events[]
+}
+
+enum EventStatus {
+  ACTIVE
+  CANCELLED
+  FINISHED
+}
+
+model Events {
+  id             Int           @id @default(autoincrement())
+  createdAt      DateTime      @default(now())
+  eventDate      DateTime
+  address        String
+  locationLat    Float
+  locationLng    Float
+  sportVariantId Int
+  sportVariant   SportVariants @relation(fields: [sportVariantId], references: [id])
+
+  createdById Int
+  createdBy   Users @relation("createdEvents", fields: [createdById], references: [id])
+
+  startsAt DateTime
+  endsAt   DateTime
+  status   EventStatus @default(ACTIVE)
+
+  participants EventParticipants[] @relation("EventUserParticipants")
+   messages Messages[] @relation("EventMessages") 
+}
+
+model Reviews {
+  id         Int      @id @default(autoincrement())
+  rating     Int
+  comment    String
+  createdAt  DateTime @default(now())
+
+  reviewer   Users    @relation("ReviewsWritten", fields: [reviewerId], references: [id])
+  reviewerId Int
+
+  reviewed   Users    @relation("ReviewsReceived", fields: [reviewedId], references: [id])
+  reviewedId Int
+}
+
+model Messages {
+  id        Int      @id @default(autoincrement())
+  text      String
+  createdAt DateTime @default(now())
+  
+  sender    Users     @relation("UserMessages", fields: [senderId], references: [id])
+  senderId  Int
+
+  event     Events    @relation("EventMessages", fields: [eventId], references: [id])
+  eventId   Int
+}
